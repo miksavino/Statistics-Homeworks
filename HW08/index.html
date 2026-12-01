@@ -1,1 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+        <title>Homework 8</title>
+        <style>
+            :root {
+                --bg-light-blue: #e8f1f5;
+                --card-bg: #ffffff;
+                --card-border: #d0e0ec;
+                --title: #0f2d59;
+                --text: #1a1a1a;
+                --text-secondary: #4a5568;
+                --button-primary: #0284c7;
+                --other-buttons: #0369a1;
+                --code-bg: #f1f5f9;
+            }
 
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                padding: 36px 20px;
+                font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                background-color: var(--bg-light-blue);
+                color: var(--text);
+                line-height: 1.6;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .main-container {
+                max-width: 980px;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+            }            
+
+            header {
+                text-align: center;
+                margin-bottom: 8px;
+            }
+
+            header h1 {
+                margin: 0 0 10px 0;
+                font-size: 2.2rem;
+                letter-spacing: -0.02em;
+                color: var(--title);
+                font-weight: 800;
+            }
+
+            .card {
+                background-color: var(--card-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 12px;
+                padding: 28px 32px;
+                box-shadow: 0 4px 16px rgba(15, 45, 89, 0.06);
+            }
+
+            .card-title {
+                margin: 0 0 16px 0;
+                font-size: 1.45rem;
+                font-weight: 700;
+                color: var(--title);
+                border-bottom: 2px solid #edf2f7;
+                padding-bottom: 10px;
+            }
+
+            .card-content {
+                color: var(--text);
+                font-size: 1rem;
+            }
+
+            .card-content p {
+                margin: 0 0 14px 0; 
+            }
+
+            code {
+                background: var(--code-bg);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 0.9em;
+                color: var(--title);
+                border: 1px solid #e2e8f0;
+            }
+
+            .sim-layout {
+                display: grid;
+                grid-template-columns: 420px 1fr;
+                gap: 24px;
+                align-items: start;
+                margin-top: 18px;
+            }
+
+            @media (max-width: 960px) {
+                .sim-layout {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .canvas-box {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            canvas {
+                background-color: #050b18;
+                border: 2px solid #1e293b;
+                border-radius: 8px;
+                width: 100%;
+                max-width: 420px;
+                aspect-ratio: 1 / 1;
+                box-shadow: 0 4px 16px rgba(15, 45, 89, 0.12);
+            }
+
+            .canvas-legend {
+                width: 100%;
+                max-width: 420px;
+                background-color: var(--code-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 6px;
+                padding: 8px 12px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px 12px;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 0.78rem;
+                color: var(--text-secondary);
+            }
+
+            .legend-item strong {
+                color: var(--title);
+                font-family: monospace;
+            }
+
+            .legend-dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                border: 1.5px solid #ffffff;
+                flex-shrink: 0;
+            }
+
+            .details-panel {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            /* Riga controlli orizzontale compatta */
+            .calc-grid {
+                display: flex;
+                align-items: flex-end;
+                gap: 8px;
+                width: 100%;
+                flex-wrap: nowrap;
+            }
+
+            .control-group {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+
+            .control-group label {
+                font-weight: 600;
+                font-size: 0.76rem;
+                color: var(--title);
+                white-space: nowrap;
+            }
+
+            select, input[type="number"] {
+                padding: 4px 6px;
+                font-size: 0.82rem;
+                border: 1px solid var(--card-border);
+                border-radius: 5px;
+                background-color: var(--code-bg);
+                color: var(--text);
+                outline: none;
+                height: 32px;
+            }
+
+            select:focus, input[type="number"]:focus {
+                border-color: var(--button-primary);
+            }
+
+            #selectG {
+                width: 100px;
+            }
+
+            #inputPrivKey {
+                width: 58px;
+            }
+
+            #inputMessage {
+                width: 54px;
+            }
+
+            button {
+                padding: 0 10px;
+                font-size: 0.8rem;
+                font-weight: 700;
+                border-radius: 5px;
+                border: none;
+                cursor: pointer;
+                transition: background-color 0.15s ease, opacity 0.15s ease;
+                height: 32px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            button.btn-primary {
+                background-color: var(--button-primary);
+                color: #ffffff;
+            }
+
+            button.btn-primary:hover:not(:disabled) {
+                background-color: var(--other-buttons);
+            }
+
+            button.btn-secondary {
+                background-color: #e2e8f0;
+                color: var(--text);
+            }
+
+            button.btn-secondary:hover:not(:disabled) {
+                background-color: #cbd5e1;
+            }
+
+            .result-summary {
+                background-color: #f0fdf4;
+                border: 1px solid #86efac;
+                color: #14532d;
+                padding: 9px 12px;
+                border-radius: 6px;
+                font-size: 0.88rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+                max-height: 290px;
+                overflow-y: auto;
+                border: 1px solid var(--card-border);
+                border-radius: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table-wrapper table tc code {
+                white-space: nowrap;
+                display: inline-block;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.83rem;
+                text-align: left;
+            }
+
+            th {
+                background-color: #f8fafc;
+                color: var(--title);
+                padding: 7px 10px;
+                border-bottom: 2px solid var(--card-border);
+                font-weight: 700;
+                position: sticky;
+                top: 0;
+                z-index: 1;
+            }
+
+            td {
+                padding: 7px 10px;
+                border-bottom: 1px solid #edf2f7;
+                color: var(--text);
+            }
+
+            tr:nth-child(even) {
+                background-color: #fafcff;
+            }
+
+            .stat-section {
+                margin-top: 24px;
+                padding-top: 20px;
+                border-top: 1px solid #edf2f7;
+            }
+
+            .stat-section:first-of-type {
+                margin-top: 14px;
+                padding-top: 0;
+                border-top: none;
+            }
+
+            .stat-subtitle {
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: var(--title);
+                margin: 0 0 12px 0;
+            }
+
+            .stat-text {
+                font-size: 0.95rem;
+                color: var(--text);
+                line-height: 1.6;
+                margin: 0;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <h1>Homework 8</h1>
+        </header>
+
+        <div class="main-container">
+            <div class="card"> 
+                <h2 class="card-title">Correlation</h2>
+                <div class="card-content">
+                    <p>
+                        The <strong>Pearson correlation coefficient </strong> (usually writtes as &rho; for a population or <em>r</em> for a sample) is a statistical measure that shows the strenght and direction of the <strong>linear relationship</strong> between two quantitive variables X and Y.<br/>
+                        For a population, the coefficient &rho;<sub>X,Y</sub> is defined as the <strong>covariance</strong> of the two variables divided by the product of their <strong>standard deviations</strong>: <code>&rho;<sub>X,Y</sub> = cov(X, Y)/(&sigma;<sub>X</sub> &middot; &sigma;<sub>Y</sub>)</code>.<br/>
+                        Using expected values and the population means &mu;<sub>X</sub> and &mu;<sub>Y</sub>, the formula con be written as: <code>&rho;<sub>X,Y</sub> = E[(X - &mu;<sub>X</sub>)&middot;(Y - &mu;<sub>Y</sub>)]/(&sigma;<sub>X</sub> &middot; &sigma;<sub>Y</sub>)</code>.<br/><br/>
+                        When working with a sample of <em>n</em> data pairs (x<sub>i</sub>, y<sub>i</sub>), it is used the <strong>sample correlation coefficient</strong>: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                            $$r_{xy} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2} \sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}}$$
+                        </span>, where x&#x0304; and y&#x0304; are the sample means of the two variables.<br/><br/>
+                        Because of the <strong>Cauchy-Schwarz inequality</strong>, the correlation coefficient always falls within tha range [-1, +1], where:
+                        <ul>
+                            <li><code><em>r</em> = +1</code> denotes a perfect positive linear correlation. Hence, all data points lie exactly on a straight line with a positive slope. As X increases, Y increases proportionally.</li>
+                            <li><code><em>r</em> = -1</code> denotes a perfect negative linear correlation. Hence, all data points lie exactly on a straight line with a negative slope. As X increases, Y decreases proportionally.</li>
+                            <li><code><em>r</em> = 0</code> denotes no linear correlation. However, this does not automatically mean that the variables are statistically independent, because there could still be a strong non-linear relationship between the two variables.</li>
+                        </ul>
+                        The Pearson correlation has the following properties:
+                        <ul>
+                            <li><strong>Invariance to shifts and scale changes</strong> &rightarrow; the Pearson coefficient has no units and stays the same if we apply positive linear transformations to the variables, such as replacing X with <code>a + bX</code> and Y with <code>c + dY</code>, where <code>b, d > 0</code>. In other words, changing units of measurement does not change the result.</li>
+                            <li><strong>Symmetry</strong> &rightarrow; the correlation between X and Y is identical to the correlation between Y and X.</li>
+                        </ul>
+                    </p>
+                    <br/>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Relationship with Regression</h3>
+                        <p class="stat-text">
+                            <strong>Linear regression</strong> models an asymmetric predictive relationship: we use an explainatory (<strong>independent</strong>) variable X to predict the value of a response (<strong>dependent</strong>) variable Y through a straight line: <code>y&#x0302;<sub>i</sub> = a + b &middot; x<sub>i</sub></code>, where y&#x0302;<sub>i</sub> is the predicted value of Y for the observation <em>i</em>, <em>a</em> is the <strong>y-intercept</strong>, and <em>b</em> is the slope of the line.<br/><br/>
+                            To find the line that best fits a sample of <em>n</em> data pairs, we define the <strong>residual e<sub>i</sub></strong> for each observation as the distance between the observed value y<sub>i</sub> and the predicted value y&#x0302;<sub>i</sub>, i.e. <code>e<sub>i</sub> = y<sub>i</sub> - y&#x0302;<sub>i</sub> = y<sub>i</sub> - (a + b &middot; x<sub>i</sub>)</code>.<br/>
+                            The <strong>Ordinary Least Squares</strong> (<strong>OLS</strong>) method chooses <em>a</em> and <em>b</em> to minimize the <strong>sum of squared residuals</strong> (<strong>SSR</strong>): <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$S(a, b) = \sum_{i=1}^{n} e_i^2 = \sum_{i=1}^{n} (y_i - a - b x_i)^2$$
+                            </span>.<br/>
+                            To find the minimum, we take the partial derivatives of S(a, b) with respect to <em>a</em> and <em>b</em> and set both equal to zero:
+                            <ul>
+                                <li><strong>Finding the intercept <em>a</em></strong> &rightarrow; <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$\frac{\partial S}{\partial a} = -2 \sum_{i=1}^{n} (y_i - a - b x_i) = 0 \implies \sum_{i=1}^{n} y_i = n a + b \sum_{i=1}^{n} x_i$$
+                                    </span>. Dividing every term by <em>n</em> gives the formula for <em>a</em>, i.e. <code>a = y&#x0304; - b &middot; x&#x0304;</code>.
+                                </li>
+                                <li>
+                                    <strong>Finding the slope <em>b</em></strong> &rightarrow; <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$\frac{\partial S}{\partial b} = -2 \sum_{i=1}^{n} x_i (y_i - a - b x_i) = 0 \implies \sum_{i=1}^{n} x_i y_i = a \sum_{i=1}^{n} x_i + b \sum_{i=1}^{n} x_i^2$$
+                                    </span>. Substituting <code>a = y&#x0304; - b &middot; x&#x0304;</code> and <code>&Sum;<sub>i=i</sub><sup>n</sup> x<sub>i</sub> = n &middot; x&#x0304;</code> into this equation: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$\sum_{i=1}^{n} x_i y_i = (\bar{y} - b\bar{x}) n\bar{x} + b \sum_{i=1}^{n} x_i^2 \implies \sum_{i=1}^{n} x_i y_i - n\bar{x}\bar{y} = b \left(\sum_{i=1}^{n} x_i^2 - n\bar{x}^2\right)$$
+                                    </span>.<br/>
+                                    Using the algebraic identities <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y}) = \sum_{i=1}^{n} x_i y_i - n\bar{x}\bar{y}$$
+                                    </span> and <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$\sum_{i=1}^{n} (x_i - \bar{x})^2 = \sum_{i=1}^{n} x_i^2 - n\bar{x}^2$$
+                                    </span>, we achieve the formula for the slope b: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$b = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (x_i - \bar{x})^2} = \frac{s_{xy}}{s_x^2}$$
+                                    </span>.
+                                </li>
+                            </ul> 
+                            <br/>
+                            Comparing the slope <em>b</em> with the Pearson correlation formula reveals three links between correlation and regression: 
+                            <ol>
+                                <li>
+                                    The slope <em>b</em> is equal to the correlation coefficient multiplied by the ration of the sample standard deviations, i.e. <code>b = <em>r</em><sub>xy</sub> &middot; s<sub>y</sub>/s<sub>x</sub></code>. In particular, if both X and Y are standardized, the slope is equal to <em>r</em><sub>xy</sub>.
+                                </li>
+                                <li>
+                                    Since standard deviations s<sub>x</sub> and s<sub>y</sub> are always positive, the slope <em>b</em> and the correlation coefficient <em>r</em><sub>xy</sub> always have the same sign.
+                                </li>
+                                <li>
+                                    In linear regressione, the <strong>coefficient of determination R<sup>2</sup></strong>, which measures the proportion of total variance in Y explained by the linear model, is the square of the Pearson correlation coefficient, i.e. <code>R<sup>2</sup> = (<em>r</em><sub>xy</sub>)<sup>2</sup></code>.
+                                </li>
+                            </ol>
+                            However, unlike correlation, linear regressione is <strong>asymmetric</strong>: changing which variables is treated as the predictor and which as the response produces two different regression lines.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">
+                    Computing both Regressione Lines and Verifying the Geometric Mean Identity
+                </h2>
+                <div class="card-content">
+                    <p>
+                        Given a sample of <em>n</em> data pairs (x<sub>i</sub>, y<sub>i</sub>) with sample means x&#x0304; and y&#x0304;:
+                        <ul>
+                            <li>
+                                <strong>Regression of Y on X</strong> &rightarrow; <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$b_{y \mid x} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (x_i - \bar{x})^2} = \frac{s_{xy}}{s_x^2}, \qquad a_{y \mid x} = \bar{y} - b_{y \mid x}\bar{x}$$
+                                    </span>.
+                            </li>
+                            <li>
+                                <strong>Regression of X on Y</strong> &rightarrow; <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                       $$b_{x \mid y} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = \frac{s_{xy}}{s_y^2}, \qquad a_{x \mid y} = \bar{x} - b_{x \mid y}\bar{y}$$
+                                    </span>.
+                            </li>
+                        </ul>
+                        <br/>
+                        Both lines intersect at the sample centroid (x&#x0304;, y&#x0304;), and they coincide only when all points lie perfectly on a straight line, i.e. when the correlation coefficient is either +1 or -1. 
+                    </p>
+                    <br/><br/>
+                    <p>
+                        Multiplying the two regression slopes together gives the square of the correlation coefficient between X and Y: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                            $$b_{y \mid x} \cdot b_{x \mid y} = \left(\frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (x_i - \bar{x})^2}\right) \left(\frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (y_i - \bar{y})^2}\right) = \frac{\left[\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})\right]^2}{\sum_{i=1}^{n} (x_i - \bar{x})^2 \sum_{i=1}^{n} (y_i - \bar{y})^2} = r_{xy}^2$$
+                        </span>. <br/>
+                        Taking the square root of both sides and keeping the shared sign of <em>b</em><sub>y|x</sub> and <em>b</em><sub>x|y</sub>, proves that the Pearson correlation coefficient <em>r</em><sub>xy</sub> is equal to the <strong>signed geometric mean</strong> of the two regression coefficients: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                            $$r_{xy} = \pm\sqrt{b_{y \mid x} \cdot b_{x \mid y}}$$
+                        </span>, where the sign is positive if both slopes are positive, and negative if both slopes are negative.
+                    </p>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">Proof that Independence Implies Uncorrelation</h2>
+                <div class="card-content">
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Theorem</h3>
+                        <p>
+                        Let X and Y be two independent random variables with finite expected values &mu;<sub>X</sub> and &mu;<sub>X</sub> and finite, non-zero standard deviations &sigma;<sub>X</sub> and &sigma;<sub>Y</sub>. Then X and Y are linearly uncorrelated, meaning that <code>cov(X, Y) = 0</code> and <code>&rho;<sub>X,Y</sub> = 0</code>.
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Proof</h3>
+                        <p>
+                            By definition, the <strong>covariance</strong> between X and Y is: <code>cov(X, Y) = E[(X - &mu;<sub>X</sub>)&middot;(Y - &mu;<sub>Y</sub>)] = E[XY - X&mu;<sub>Y</sub> - &mu;<sub>X</sub>Y + &mu;<sub>X</sub>&mu;<sub>Y</sub>]</code>.<br/>
+                            Using the linearity of expectation and the fact that &mu;<sub>X</sub> and &mu;<sub>Y</sub> are constants: <code>cov(X, Y) = E[XY] - &mu;<sub>Y</sub>E[X] - &mu;<sub>X</sub>E[Y] + &mu;<sub>X</sub>&mu;<sub>Y</sub> = E[XY] - &mu;<sub>Y</sub>&mu;<sub>X</sub> - &mu;<sub>X</sub>&mu;<sub>Y</sub> + &mu;<sub>Y</sub>&mu;<sub>X</sub> = E[XY] - E[X] &middot; E[Y]</code>.<br/>
+                            Since X and Y are independent, their joint probability distribution is equal to the product of their marginal distribution: 
+                            <ul>
+                                <li>
+                                    <strong>Discrete case</strong> &rightarrow; <code>P(X = x, Y = y) = P(X = x)&middot;P(Y = y)</code>. Hence, <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$E[XY] = \sum_{x} \sum_{y} x y\, P(X = x)\,P(Y = y) = \left(\sum_{x} x\,P(X = x)\right)\left(\sum_{y} y\,P(Y = y)\right) = E[X]E[Y]$$
+                                    </span>. 
+                                </li>
+                                <li>
+                                    <strong>Continuous case</strong> &rightarrow; <code>f<sub>X,Y</sub>(x,y) = f<sub>X</sub>(x) &middot; f<sub>Y</sub>(y)</code>. Hence, <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$E[XY] = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} x y\, f_X(x)\,f_Y(y)\,dx\,dy = \left(\int_{-\infty}^{\infty} x\,f_X(x)\,dx\right)\left(\int_{-\infty}^{\infty} y\,f_Y(y)\,dy\right) = E[X]E[Y]$$
+                                    </span>.
+                                </li>
+                            </ul>
+                            Substituting <code>E[XY] = E[X] &middot; E[Y]</code> into the covariance identity yields: <code>cov(X, Y) = E[X] &middot; E[Y] - E[X] &middot; E[Y] = 0</code>.<br/>
+                            Dividing by the product of the positive standard deviations yields: <code>&rho;<sub>X,Y</sub> = cov(X, Y)/(&sigma;<sub>X</sub> &middot; &sigma;<sub>Y</sub>) = 0/(&sigma;<sub>X</sub> &middot; &sigma;<sub>Y</sub>) = 0</code>.
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Why Uncorrelation does Not Imply Independence</h3>
+                        <p class="stat-text">
+                            While Independence always guarantees zero correlation, zero correlation <strong>does not imply that X and Y are independent</strong>: correlation only captures linear relationships; hence, two variables can have strong deterministic non-linear relationship and still be linearly non-correlated.<br/><br/>
+                            For example, let X take the values {-1, 0, +1} with equal probability 1/3 each, and let be <code>Y = X<sup>2</sup></code>.<br/>
+                            In this case, we have: 
+                            <ul>
+                                <li>
+                                    <code>E[X] = 1/3 &middot; (-1 + 0 + 1) = 0</code>
+                                </li>
+                                <li>
+                                    <code>E[XY] = E[X &middot; x<sup>2</sup>] = E[X<sup>3</sup>] = 1/3 &middot; ((-1)<sup>3</sup> + 0<sup>3</sup> + 1<sup>3</sup>) = 1/3 &middot; (-1 + 0 + 1) = 0</code>
+                                </li>
+                            </ul>
+                            Therefore, <code>cov(X, Y) = E[XY] - E[X]E[Y] = 0 - 0 = 0</code>, giving <code>&rho;<sup>X,Y</sup> = 0</code>.<br/>
+                            However, X and Y are clearly <strong>not independent</strong>, since knowing <code>X = 0</code> forces <code>Y = 0</code> with probability 1, even if <code>P(Y = 0) = 1/3</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <section class="card">
+                <h2 class="card-title">References</h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 18px;">
+                        Standard specifications, governmental guidelines, and technical documentation cited throughout this analysis:
+                    </p>
+
+                    <ol style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.93rem; color: var(--text);">
+                        <li>Wikipedia. <em>Pearson correlation coefficient</em>. <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Pearson_correlation_coefficient</a></li>
+                        <li>Taboga, M. (2021). <em>Linear regression</em>. Lectures on Probability Theory and Mathematical Statistics (Kindle Direct Publishing, Online Appendix). <a href="https://www.statlect.com/fundamentals-of-statistics/linear-regression" target="_blank" rel="noopener">https://www.statlect.com/fundamentals-of-statistics/linear-regression</a></li>
+                        <li>Pishro-Nik, H. (2014). <em>Introduction to Probability, Statistics, and Random Processes</em> (Section 5.3.1: Covariance and Correlation; Section 8.5: Simple Linear Regression). Kappa Research, LLC. <a href="https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php" target="_blank" rel="noopener">https://www.probabilitycourse.com/chapter5/5_3_1_covariance_correlation.php</a></li>
+                        <li>Penn State Eberly College of Science (STAT 414 / STAT 501). <em>Ordinary Least Squares Estimation and the Coefficient of Determination</em>. <a href="https://online.stat.psu.edu/stat501/lesson/1/1.5" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/lesson/1/1.5</a></li>
+                    </ol>
+                </div>
+            </section>
+        </div>              
+    </body>
+</html>
