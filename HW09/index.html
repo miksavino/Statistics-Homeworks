@@ -1,1 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+        <title>Homework 9</title>
+        <style>
+            :root {
+                --bg-light-blue: #e8f1f5;
+                --card-bg: #ffffff;
+                --card-border: #d0e0ec;
+                --title: #0f2d59;
+                --text: #1a1a1a;
+                --text-secondary: #4a5568;
+                --button-primary: #0284c7;
+                --other-buttons: #0369a1;
+                --code-bg: #f1f5f9;
+            }
 
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                padding: 36px 20px;
+                font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                background-color: var(--bg-light-blue);
+                color: var(--text);
+                line-height: 1.6;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .main-container {
+                max-width: 980px;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+            }            
+
+            header {
+                text-align: center;
+                margin-bottom: 8px;
+            }
+
+            header h1 {
+                margin: 0 0 10px 0;
+                font-size: 2.2rem;
+                letter-spacing: -0.02em;
+                color: var(--title);
+                font-weight: 800;
+            }
+
+            .card {
+                background-color: var(--card-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 12px;
+                padding: 28px 32px;
+                box-shadow: 0 4px 16px rgba(15, 45, 89, 0.06);
+            }
+
+            .card-title {
+                margin: 0 0 16px 0;
+                font-size: 1.45rem;
+                font-weight: 700;
+                color: var(--title);
+                border-bottom: 2px solid #edf2f7;
+                padding-bottom: 10px;
+            }
+
+            .card-content {
+                color: var(--text);
+                font-size: 1rem;
+            }
+
+            .card-content p {
+                margin: 0 0 14px 0; 
+            }
+
+            code {
+                background: var(--code-bg);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 0.9em;
+                color: var(--title);
+                border: 1px solid #e2e8f0;
+            }
+
+            .sim-layout {
+                display: grid;
+                grid-template-columns: 420px 1fr;
+                gap: 24px;
+                align-items: start;
+                margin-top: 18px;
+            }
+
+            @media (max-width: 960px) {
+                .sim-layout {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .canvas-box {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            canvas {
+                background-color: #050b18;
+                border: 2px solid #1e293b;
+                border-radius: 8px;
+                width: 100%;
+                max-width: 420px;
+                aspect-ratio: 1 / 1;
+                box-shadow: 0 4px 16px rgba(15, 45, 89, 0.12);
+            }
+
+            .canvas-legend {
+                width: 100%;
+                max-width: 420px;
+                background-color: var(--code-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 6px;
+                padding: 8px 12px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px 12px;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 0.78rem;
+                color: var(--text-secondary);
+            }
+
+            .legend-item strong {
+                color: var(--title);
+                font-family: monospace;
+            }
+
+            .legend-dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                border: 1.5px solid #ffffff;
+                flex-shrink: 0;
+            }
+
+            .details-panel {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            /* Riga controlli orizzontale compatta */
+            .calc-grid {
+                display: flex;
+                align-items: flex-end;
+                gap: 8px;
+                width: 100%;
+                flex-wrap: nowrap;
+            }
+
+            .control-group {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+
+            .control-group label {
+                font-weight: 600;
+                font-size: 0.76rem;
+                color: var(--title);
+                white-space: nowrap;
+            }
+
+            select, input[type="number"] {
+                padding: 4px 6px;
+                font-size: 0.82rem;
+                border: 1px solid var(--card-border);
+                border-radius: 5px;
+                background-color: var(--code-bg);
+                color: var(--text);
+                outline: none;
+                height: 32px;
+            }
+
+            select:focus, input[type="number"]:focus {
+                border-color: var(--button-primary);
+            }
+
+            #selectG {
+                width: 100px;
+            }
+
+            #inputPrivKey {
+                width: 58px;
+            }
+
+            #inputMessage {
+                width: 54px;
+            }
+
+            button {
+                padding: 0 10px;
+                font-size: 0.8rem;
+                font-weight: 700;
+                border-radius: 5px;
+                border: none;
+                cursor: pointer;
+                transition: background-color 0.15s ease, opacity 0.15s ease;
+                height: 32px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            button.btn-primary {
+                background-color: var(--button-primary);
+                color: #ffffff;
+            }
+
+            button.btn-primary:hover:not(:disabled) {
+                background-color: var(--other-buttons);
+            }
+
+            button.btn-secondary {
+                background-color: #e2e8f0;
+                color: var(--text);
+            }
+
+            button.btn-secondary:hover:not(:disabled) {
+                background-color: #cbd5e1;
+            }
+
+            .result-summary {
+                background-color: #f0fdf4;
+                border: 1px solid #86efac;
+                color: #14532d;
+                padding: 9px 12px;
+                border-radius: 6px;
+                font-size: 0.88rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+                max-height: 290px;
+                overflow-y: auto;
+                border: 1px solid var(--card-border);
+                border-radius: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table-wrapper table tc code {
+                white-space: nowrap;
+                display: inline-block;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.83rem;
+                text-align: left;
+            }
+
+            th {
+                background-color: #f8fafc;
+                color: var(--title);
+                padding: 7px 10px;
+                border-bottom: 2px solid var(--card-border);
+                font-weight: 700;
+                position: sticky;
+                top: 0;
+                z-index: 1;
+            }
+
+            td {
+                padding: 7px 10px;
+                border-bottom: 1px solid #edf2f7;
+                color: var(--text);
+            }
+
+            tr:nth-child(even) {
+                background-color: #fafcff;
+            }
+
+            .stat-section {
+                margin-top: 24px;
+                padding-top: 20px;
+                border-top: 1px solid #edf2f7;
+            }
+
+            .stat-section:first-of-type {
+                margin-top: 14px;
+                padding-top: 0;
+                border-top: none;
+            }
+
+            .stat-subtitle {
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: var(--title);
+                margin: 0 0 12px 0;
+            }
+
+            .stat-text {
+                font-size: 0.95rem;
+                color: var(--text);
+                line-height: 1.6;
+                margin: 0;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <h1>Homework 9</h1>
+        </header>
+
+        <div class="main-container">
+            <div class="card">
+                <h2 class="card-title">Exercise 1</h2>
+                <div class="card-content">
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">The Poisson Process</h3>
+                        <p class="stat-text">
+                            A <strong>Poisson process</strong> is used to describe random events occuring continuously over time. Formally, it is modeled as a <strong>counting process</strong> <code>{N(t), t &GreaterEqual; 0}</code>, where <strong>N(t)</strong> represents the cumulative number of arrivals recorded in the time interval [0, t].<br/><br/>
+                            A <strong>homogeneous Poisson process</strong> with positive <strong>arrival rate &lambda;</strong> satisfies three axioms:
+                            <ul>
+                                <li>
+                                    No event have occurred at the start of observation. Hence, <code>N(0) = 0</code>.
+                                </li>
+                                <li>
+                                    The number of arrivals occuring in any collection of disjoint, non-overlapping time intervals are mutually independent random variables. In other words, knowing how many events happened in the past provides no information about how many events will happen in the future.
+                                </li>
+                                <li>
+                                    For any starting time <code>s &GreaterEqual; 0</code> and any interval duration <code>t > 0</code>, the number of events <code>N(s + t) - N(s)</code> depends only on the length t of the interval and follows a <strong>Poisson distribution</strong> with parameter <strong>&lambda; &middot; t</strong>.<br/>
+                                    In particular, setting <code>s = 0</code> shows that the total count N(t) at any time t > 0 is a Poisson random variable with expected value and variance both equal to <code>&lambda; &middot; t</code>.
+                                </li>
+                            </ul>
+                            A homogeneous Poisson process can be viewed as the continuous-time limit of a sequence of independent Bernoulli trials over tiny steps of length <code>&delta; &rightarrow; 0</code>.<br/>
+                            Within an infinitesimally small interval <code>(t, t + &delta;]</code>:
+                            <ul>
+                                <li>
+                                    The probability of observing <strong>exactlty one arrival</strong> is approximately proportional to the interval length. Hence, <code>P(N(t + &delta;) - N(t) = 1) = &lambda; &middot; &delta; + o(&delta;)</code>.
+                                </li>
+                                <li>
+                                    The probability of observing <strong>no arrivals</strong> is <code>P(N(t + &delta;) - N(t) = 0) = 1 - &lambda; &middot; &delta; + o(&delta;)</code>.
+                                </li>
+                                <li>
+                                    The probability of observing <strong>two or more simultaneous arrivals</strong> is <strong>negligible</strong>. Hence, <code>P(N(t + &delta;) - N(t) &GreaterEqual; 2) = o(&delta;)</code>. This property ensures that arrivals occur one at a time without clustering at the exact same instant.
+                                </li>
+                            </ul> 
+                            Instead of counting how many events happen in a fixed time window, we can describe the process in terms of continuous waiting times:
+                            <ul>
+                                <li>
+                                    For each integer <code>n &GreaterEqual; 1</code>, <strong>S<sub>n</sub></strong> denotes the exact timestamp when the n-th event occurs, with <code>S<sub>0</sub> = 0</code>.
+                                </li>
+                                <li>
+                                    For each integer <code>k &GreaterEqual; 1</code>, <code>T<sub>k</sub> = S<sub>k</sub> - S<sub>k-1</sub></code> denotes the elapsed time between the (k-1)-th arrival and the k-th arrival.<br/>
+                                    Consequently, the n-th arrival time is the sum of the first n interarrival times, <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                        $$S_n = \sum_{k=1}^{n} T_k = T_1 + T_2 + \dots + T_n$$
+                                    </span>.
+                                </li>
+                            </ul>
+                            Because of the independent and stationary increments of N(t), the process has the <strong>memoryless property</strong>: at any fixed deterministic time, the future evolution of the process restarts probabilistically as an identical, independent copy of the original Poisson process.
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Simulation of a Poisson Process with Rate &lambda;</h3>
+                        <p class="stat-text">
+                            <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; align-items: flex-end;">
+                                <div>
+                                    <label for="lambdaSingle" style="display: block; font-size: 0.85rem; font-weight: 600;">Arrival Rate (&lambda;):</label>
+                                    <input type="number" id="lambdaSingle" value="2.0" step="0.5" min="0.5" max="10" style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; width: 100px;">
+                                </div>
+                                <div>
+                                    <label for="eventsSingle" style="display: block; font-size: 0.85rem; font-weight: 600;">Number of Events (N):</label>
+                                    <input type="number" id="eventsSingle" value="200" step="50" min="20" max="2000" style="padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; width: 110px;">
+                                </div>
+                                <button onclick="simulateSinglePoisson()" style="padding: 7px 16px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                                    Simulate Process
+                                </button>
+                            </div>
+
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 0.9rem; background: white;">
+                                <thead>
+                                    <tr style="background: #e2e8f0; text-align: left;">
+                                        <th style="padding: 8px; border: 1px solid #cbd5e1;">Metric</th>
+                                        <th style="padding: 8px; border: 1px solid #cbd5e1;">Empirical Value</th>
+                                        <th style="padding: 8px; border: 1px solid #cbd5e1;">Theoretical Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="singlePoissonStats"></tbody>
+                            </table>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                                <div style="background: white; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; text-align: center;">Counting Process N(t) &amp; Arrival Times S<sub>n</sub></div>
+                                    <canvas id="countingCanvas" width="360" height="220" style="width: 100%; height: auto;"></canvas>
+                                </div>
+                                <div style="background: white; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; text-align: center;">Empirical Interarrival T<sub>k</sub> vs. Exp(&lambda;) PDF</div>
+                                    <canvas id="singleHistCanvas" width="360" height="220" style="width: 100%; height: auto;"></canvas>
+                                </div>
+                            </div>
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Empirical Distributions of Arrival Times and Interarrival Times and Comparison with Theoretical Results</h3>
+                        <p class="stat-text">
+                            Because S<sub>n</sub> is the sum of <em>n</em> independent <strong>Exponential(&lambda;)</strong> waiting times and because the n-th arrival occurs by time t if and only if at least <em>n</em> events happen in [0, t], the n-th arrival time follows an <strong>Erlang distribution</strong>, whose density is <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$f_{S_n}(t) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n - 1)!}$$
+                            </span>, with <code>t &GreaterEqual; 0</code>.<br/>
+                            For <code>n > 1</code>, the empirical graph of the simulated arrival times closely follows the theoretical Erlang(n, &lambda;) curve. <br/>
+                            Moreover, the sample mean S&#x0305;<sub>n</sub> and sample variance &sigma;<sup>2</sup><sub>S<sub>n</sub></sub> closely match the theoretical values (<span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$\bar{S}_n \approx \frac{n}{\lambda}, \qquad \sigma_{S_n}^2 \approx \frac{n}{\lambda^2}$$
+                            </span>).
+                            <br/><br/><br/>
+                            In a Poisson process, the probability of observing zero arrivals in a time window of length t is <code>P(N(t) = 0) = e<sup>-t&lambda;</sup></code>. Since waiting longer than t for the next event means having zero arrivals during the time interval [0, t], so <code>P(T<sub>k</sub> > t) = e<sup>-t&lambda;</sup></code>. This defines the <strong>Exponential distribution</strong> with density function <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$f_{T_k}(t) = \lambda e^{-\lambda t}$$
+                            </span>, with <code>t &GreaterEqual; 0</code>.<br/>
+                            The histogram of the simulated interarrival times starts high at t = 0 and decreases smoothly, following the theoretical exponential curve. Moreover, the sample mean T&#x0305; and the sample variance &sigma;<sup>2</sup><sub>T</sub> closely match the theoretical values (<span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                 $$\bar{T} \approx \frac{1}{\lambda}, \qquad \sigma_T^2 \approx \frac{1}{\lambda^2}$$   
+                            </span>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">Exercise 2</h2>
+                <div class="card-content">
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Parabolic Regression</h3>
+                        <p class="stat-text">
+                            In simple linear regression, the relationship between an explainatory variable X and a response variable Y is modeled by a <strong>straight line</strong>. When the data exhibit a single bend or curvature, the model is extended to the <strong>parabola</strong> <code>y&#770;<sub>i</sub> = &beta;<sub>0</sub> + &beta;<sub>1</sub> &middot; x<sub>i</sub> + &beta;<sub>2</sub> &middot; x<sup>2</sup><sub>i</sub></code>, where:
+                            <ul>
+                                <li>
+                                    <strong>&beta;<sub>0</sub></strong> is the <strong>intercept</strong>, meaning that is the predicted value when <code>x = 0</code>.
+                                </li>
+                                <li>
+                                    <strong>&beta;<sub>1</sub></strong> controls the <strong>linear slope</strong> at <code>x = 0</code>.
+                                </li>
+                                <li>
+                                    <strong>&beta;<sub>2</sub></strong> controls the curvature and concavity of the parabola. When <code>&beta;<sub>2</sub> > 0</code>, the parabola opens upward; when <code>&beta;<sub>2</sub> < 0</code> the parabola opens downward.
+                                </li>
+                            </ul>
+                            Even if the curve is non-linear in the variable x, the model is linear in the unknown parameters (&beta;<sub>0</sub>, &beta;<sub>1</sub>, &beta;<sub>2</sub>).<br/>
+                            By treating <code>x<sub>1</sub> = x</code> and <code>x<sub>2</sub> = x<sup>2</sup></code> as two predictors, we can find the best fitting parabola using the standard <strong>Ordinary Least Squares method</strong>.<br/><br/>
+                            Given <em>n</em> paired observations (x<sub>1</sub>, y<sub>1</sub>), ..., (x<sub>n</sub>, y<sub>n</sub>), the <strong>residual</strong> for the i-th data point is <code>e<sub>i</sub> = y<sub>i</sub> - y&#770;<sub>i</sub></code>.<br/>
+                            We estimate the unknown parameters of the parabola by minimizing the <strong>sum of squared residuals</strong>: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$S(\beta_0, \beta_1, \beta_2) = \sum_{i=1}^{n} e_{i}^{2} = \sum_{i=1}^{n} \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right)^2$$
+                            </span>.<br/>
+                            To locate the global minimum, we take the partial derivatives of S(&beta;<sub>0</sub>, &beta;<sub>1</sub>, &beta;<sub>2</sub>) with respect to each parameter and set them equal to 0:
+                            <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$\begin{aligned} \frac{\partial S}{\partial \beta_0} &= -2 \sum_{i=1}^{n} \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right) = 0 \\ \frac{\partial S}{\partial \beta_1} &= -2 \sum_{i=1}^{n} x_i \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right) = 0 \\ \frac{\partial S}{\partial \beta_2} &= -2 \sum_{i=1}^{n} x_i^2 \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right) = 0 \end{aligned}$$
+                            </span>.<br/>
+                            Dividing each equation by <code>-2</code> and expanding the summations produces the 3&times;3 linear system of normal equations:
+                            <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                               $$\begin{cases} n\beta_0 + \beta_1 \sum_{i=1}^{n} x_i + \beta_2 \sum_{i=1}^{n} x_i^2 = \sum_{i=1}^{n} y_i \\ \beta_0 \sum_{i=1}^{n} x_i + \beta_1 \sum_{i=1}^{n} x_i^2 + \beta_2 \sum_{i=1}^{n} x_i^3 = \sum_{i=1}^{n} x_i y_i \\ \beta_0 \sum_{i=1}^{n} x_i^2 + \beta_1 \sum_{i=1}^{n} x_i^3 + \beta_2 \sum_{i=1}^{n} x_i^4 = \sum_{i=1}^{n} x_i^2 y_i \end{cases}$$
+                            </span>.<br/>
+                            Let X &in; R<sup>n&times;3</sup> be the design matrix whose i-th row is <code>[1, x<sub>i</sub>, x<sup>2</sup><sub>i</sub>]</code>, let <code>y = [y<sub>1</sub>, ..., y<sub>n</sub>]<sup>T</sup></code> be the vector of observed responses, and let <code>&beta; = [&beta;<sub>0</sub>, &beta;<sub>1</sub>, &beta;<sub>2</sub>]<sup>T</sup></code>.<br/>
+                            The normal equations can be rewritten as <code>(X<sup>&top;</sup> &middot; X)&beta; = X<sup>&top;</sup> &middot; y</code>.<br/>
+                            This yields the closed-form OLS estimator: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$\hat{\boldsymbol{\beta}} = \begin{bmatrix} \hat{\beta}_0 \\ \hat{\beta}_1 \\ \hat{\beta}_2 \end{bmatrix} = (\mathbf{X}^\top \mathbf{X})^{-1}\mathbf{X}^\top \mathbf{y}$$
+                            </span>.
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Numerical Example</h3>
+                        <p class="stat-text">
+                            Consider a dataset of <em>n</em> = 5 points exhibiting a curved pattern: <code>(-2, 5), (-1, 2), (0, 1), (1, 2), (2, 5)</code>.<br/><br/>
+                            <strong>1. Compute the Required Power Sums</strong>.<br/> By summing the values and powers of x<sub>i</sub> and y<sub>i</sub> across the five points, we achieve:
+                            <ul>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub> = -2 + (-1) + 0 + 1 + 2 = 0</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; y<sub>i</sub> = 5 + 2 + 1 + 2 + 5 = 15</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub><sup>2</sup> = 4 + 1 + 0 + 1 + 4 = 10</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub><sup>3</sup> = -8 + (-1) + 0 + 1 + 8 = 0</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub><sup>4</sup> = 16 + 1 + 0 + 1 + 16 = 34</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub> &middot; y<sub>i</sub> = -10 + (-2) + 0 + 2 + 10 = 0</code>
+                                </li>
+                                <li>
+                                    <code>&Sum; x<sub>i</sub><sup>2</sup> &middot; y<sub>i</sub> = 20 + 2 + 0 + 2 + 20 = 44</code>
+                                </li>
+                            </ul>
+                            <strong>2. Solve the Normal Equations</strong>.<br/> Substituting <code>n = 5</code> and the computed sums into the 3&times;3 system of normal equation gives: <span style="background: var(--code-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0; font-size: 0.88em; display: inline-block; vertical-align: middle;">
+                                $$\begin{cases} 5\beta_0 + 10\beta_2 = 15 \\ 10\beta_1 = 0 \\ 10\beta_0 + 34\beta_2 = 44 \end{cases}$$    
+                            </span>.<br/>
+                            From the second equation, we achieve <code>&beta;<sub>1</sub> = 0</code>.<br/>
+                            Dividing the first equation by 5 yields <code>&beta;<sub>0</sub> = 3 - 2 &middot; &beta;<sub>2</sub></code>. Substituting this expression into the third equation gives: <code>10 &middot;(3 - 2 &middot; &beta;<sub>2</sub>) + 34 &middot; &beta;<sub>2</sub> = 44  &rightarrow; 30 + 14 &middot; &beta;<sub>2</sub> = 44  &rightarrow; &beta;<sub>2</sub> = 1</code>.<br/>
+                            Therefore, <code>&beta;<sub>0</sub> = 3 - 2 &middot; 1 = 1</code>. <br/><br/>
+                            <strong>3. Fitted parabola</strong>.<br/>The resulting OLS regression curve is <code>y&#770; = 1 + x<sup>2</sup></code>.
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Coefficient of Determination R<sup>2</sup></h3>
+                        <p class="stat-text">
+                            The <strong>coefficient of determination R<sup>2</sup></strong> measures the percentage of the total variation in the output variable Y compared to simply predicting the average value y&#x0304; for every point: <code>R<sup>2</sup> = 1 - SSR/TSS = ESS/TSS</code>, where
+                            <ul>
+                                <li>
+                                    <strong>TSS</strong> (<strong>Total Sum of Squares</strong>) is the total variation in the data around the average, i.e. <code>&Sum; (y<sub>i</sub> - y&#x0304;)<sup>2</sup></code>;
+                                </li>
+                                <li>
+                                    <strong>SSR</strong> (<strong>Residual Sum of Squares</strong>) is the squared distance between real points y<sub>i</sub> and the parabola's predictions y&#770;<sub>i</sub>, i.e. <code>&Sum; (y<sub>i</sub> - y&#770;<sub>i</sub>)<sup>2</sup></code>;
+                                </li>
+                                <li>
+                                    <strong>ESS</strong> (<strong>Explained Sum of Squares</strong>) is the squared distance between parabola's predictions and the average, i.e. <code>&Sum; (y&#770;<sub>i</sub> - y&#x0304;)<sup>2</sup></code>.
+                                </li>
+                            </ul>
+                            The coefficient R<sup>2</sup> always lies between 0 and 1: 
+                            <ul>
+                                <li>A value of <code>R<sup>2</sup> = 0</code> implies SSR = TSS, or equivalently ESS = 0. It follows that <code>y&#770;<sub>i</sub> = y&#x0304;</code> for all i &in; {1, ..., n}, which occurs when <code>&beta;<sub>1</sub> = &beta;<sub>2</sub> = 0</code> and <code>&beta;<sub>0</sub> = y&#x0304;</code>. Hence, the predictors x<sub>i</sub> and x<sub>i</sub><sup>2</sup> provide no improvement over simply predicting the sample mean for every observation.</li>
+                                <li>A value of <code>R<sup>2</sup> = 1</code> implies SSR = 0, or equivalently ESS = TSS. This holds if and only if <code>y<sub>i</sub> = y&#770;<sub>i</sub></code> for every i &in; {1, ..., n}. In this case, every data point lies exaclty on the fitted parabola.</li>
+                            </ul>
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">Differences between Linear and Parabolic Regression</h3>
+                        <p class="stat-text">
+                            There are five fundamental differences:
+                            <ol>
+                                <li>
+                                    Simple linear regression fits a straight line, which can only represent a constant upward or downward trend. Parabolic regression adds a quadratic term that bends the curve into a parabola, allowing the model to capture a single turning point (minimum or maximum) at <code>x = - &beta;<sub>1</sub>/(2 &middot; &beta;<sub>2</sub>)</code>.
+                                </li>
+                                <li>
+                                    In linear regression, the slope is constant. In a parabolic model, the slope depends on x, meaning that the effect of X on Y accelerates, slows down, or reverses direction across the range of the data.
+                                </li>
+                                <li>
+                                    Because a straight line is a "special" parabola with <code>&beta;<sub>2</sub> = 0</code>, the parabolic case always yields a SSR smaller than or equal to the linear case (<code>SSR<sub>parabola</sub> ≤ SSR<sub>linear</sub></code>), which guarantees <code>R<sup>2</sup><sub>parabola</sub> &GreaterEqual; R<sup>2</sup><sub>linear</sub></code>.
+                                </li>
+                                <li>
+                                    Adding the quadratic term reduces the residual degrees of freedom from (n-2) to (n-3) and increases the risk of overfitting random noise. Therefore, <strong>Adjusted R<sup>2</sup></strong> (or <strong>R<sup>2</sup><sub>adj</sub></strong>) should be used to verify whether the quadratic term improves the linear case.
+                                </li>
+                                <li>
+                                    In linear regression, regressing Y on X yields the same R<sup>2</sup> as regressing X on Y. In parabolic regression, this symmetry is lost. Hence, fitting Y as a quadratic function of X produces a different R<sup>2</sup> than fitting X as a quadratic function of Y.
+                                </li>
+                            </ol>
+                        </p>
+                    </div>
+                    <div class="stat-section">
+                        <h3 class="stat-subtitle">When R<sup>2</sup> = r<sup>2</sup><sub>xy</sub></h3>
+                        <p class="stat-text">
+                            The equality <code>R<sup>2</sup> = r<sup>2</sup><sub>xy</sub></code> if and only if adding the quadratic term x<sub>i</sub><sup>2</sup> produces zero reduction in the SSR, meaning <code>SSR<sub>parabola</sub> = SSR<sub>linear</sub></code>. This occurs under two conditions:
+                            <ul>
+                                <li>
+                                    <strong>&beta;<sub>2</sub> = 0</strong> &rightarrow; In this case, the fitted parabola collapses into the simple regression line.
+                                </li>
+                                <li>
+                                    <strong>At most two distinct x-values</strong> &rightarrow; If the predictor X takes at most two distinct values across all observations, x<sub>i</sub><sup>2</sup> is an exact linear combination of 1 and x<sub>i</sub>. Because a straight line and a parabola pass through the exact same points, both models produce identical predictions and the exact same R<sup>2</sup>.
+                                </li>
+                            </ul>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card">
+                <h2 class="card-title">References</h2>
+                <div class="card-content">
+                    <p style="margin-bottom: 18px;">
+                        Standard specifications, governmental guidelines, and technical documentation cited throughout this analysis:
+                    </p>
+
+                    <ol style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.93rem; color: var(--text);">
+                        <li>Pishro-Nik, H. (2014). <em>Introduction to Probability, Statistics, and Random Processes</em> (Chapter 11: Poisson Processes). Kappa Research, LLC. <a href="https://www.probabilitycourse.com/chapter11/11_0_0_intro.php" target="_blank" rel="noopener">https://www.probabilitycourse.com/chapter11/11_0_0_intro.php</a></li>
+                        <li>Taboga, M. (2021). <em>Poisson distribution</em>. Lectures on Probability Theory and Mathematical Statistics (Kindle Direct Publishing, Online Appendix). <a href="https://www.statlect.com/probability-distributions/Poisson-distribution" target="_blank" rel="noopener">https://www.statlect.com/probability-distributions/Poisson-distribution</a></li>
+                        <li>Gallager, R. G. (2011). <em>Discrete Stochastic Processes</em> (MIT Course 6.262, Lecture 4: Poisson Processes). MIT OpenCourseWare. <a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/68c1d4b947f61d7374154a8902ed2c10_MIT6_262S11_lec04.pdf" target="_blank" rel="noopener">https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/68c1d4b947f61d7374154a8902ed2c10_MIT6_262S11_lec04.pdf</a></li>
+                        <li>Penn State Eberly College of Science (STAT 501). <em>Polynomial Regression</em> (Lesson 7.1). <a href="https://online.stat.psu.edu/stat501/lesson/7/7.1" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/lesson/7/7.1</a></li>
+                        <li>Penn State Eberly College of Science (STAT 501). <em>Adjusted R-squared</em> (Lesson 5.3) &amp; <em>The Coefficient of Determination</em> (Lesson 1.5). <a href="https://online.stat.psu.edu/stat501/lesson/5/5.3" target="_blank" rel="noopener">https://online.stat.psu.edu/stat501/lesson/5/5.3</a></li>
+                        <li>Taboga, M. (2021). <em>Linear regression</em>. Lectures on Probability Theory and Mathematical Statistics (Kindle Direct Publishing, Online Appendix). <a href="https://www.statlect.com/fundamentals-of-statistics/linear-regression" target="_blank" rel="noopener">https://www.statlect.com/fundamentals-of-statistics/linear-regression</a></li>
+                        <li>Wikipedia. <em>Coefficient of determination</em>. <a href="https://en.wikipedia.org/wiki/Coefficient_of_determination" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Coefficient_of_determination</a></li>
+                    </ol>
+                </div>
+            </section>
+        </div>              
+    </body>
+
+    <script>
+    function simulateSinglePoisson() {
+        const lam = parseFloat(document.getElementById('lambdaSingle').value) || 2.0;
+        const N = parseInt(document.getElementById('eventsSingle').value) || 200;
+
+        const T = [];
+        const S = [];
+        let currentTime = 0;
+
+        for (let k = 0; k < N; k++) {
+            const u = 1 - Math.random();
+            const tk = -Math.log(u) / lam;
+            currentTime += tk;
+            T.push(tk);
+            S.push(currentTime);
+        }
+
+        // Empirical mean & variance of interarrival times T_k
+        const meanT = T.reduce((a, b) => a + b, 0) / N;
+        const varT = T.reduce((acc, val) => acc + (val - meanT) ** 2, 0) / (N - 1);
+        const totalTime = S[N - 1];
+
+        document.getElementById('singlePoissonStats').innerHTML = `
+            <tr>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;"><strong>Mean Interarrival Time E[T<sub>k</sub>]</strong></td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${meanT.toFixed(4)}</td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${(1 / lam).toFixed(4)} (1/&lambda;)</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;"><strong>Variance of Interarrival Times Var(T<sub>k</sub>)</strong></td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${varT.toFixed(4)}</td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${(1 / (lam * lam)).toFixed(4)} (1/&lambda;&sup2;)</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;"><strong>Total Time to N-th Arrival S<sub>${N}</sub></strong></td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${totalTime.toFixed(2)}</td>
+                <td style="padding: 8px; border: 1px solid #cbd5e1;">${(N / lam).toFixed(2)} (N/&lambda;)</td>
+            </tr>
+        `;
+
+        drawCountingProcess('countingCanvas', S, lam);
+        drawInterarrivalHist('singleHistCanvas', T, lam);
+    }
+
+    function drawCountingProcess(canvasId, S, lam) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height, pad = 28;
+        ctx.clearRect(0, 0, W, H);
+
+        const N = S.length;
+        const maxT = S[N - 1];
+        const maxY = Math.max(N, lam * maxT) * 1.05;
+
+        // Theoretical expected trend E[N(t)] = lambda * t (red dashed line)
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.8;
+        ctx.moveTo(pad, H - pad);
+        ctx.lineTo(W - pad, H - pad - ((lam * maxT) / maxY) * (H - 2 * pad));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Step trajectory N(t) (blue line)
+        ctx.beginPath();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 1.8;
+        let prevX = pad, prevY = H - pad;
+        ctx.moveTo(prevX, prevY);
+        for (let i = 0; i < N; i++) {
+            const x = pad + (S[i] / maxT) * (W - 2 * pad);
+            const y = H - pad - ((i + 1) / maxY) * (H - 2 * pad);
+            ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+            prevX = x;
+            prevY = y;
+        }
+        ctx.stroke();
+
+        // Axes
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, pad / 2);
+        ctx.lineTo(pad, H - pad);
+        ctx.lineTo(W - pad / 2, H - pad);
+        ctx.stroke();
+    }
+
+    function drawInterarrivalHist(canvasId, T, lam) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height, pad = 28;
+        ctx.clearRect(0, 0, W, H);
+
+        const maxT = 5 / lam;
+        const bins = 18;
+        const binW = maxT / bins;
+        const counts = new Array(bins).fill(0);
+        for (let t of T) {
+            const idx = Math.floor(t / binW);
+            if (idx >= 0 && idx < bins) counts[idx]++;
+        }
+        const densities = counts.map(c => c / (T.length * binW));
+        const maxY = Math.max(...densities, lam) * 1.1;
+
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.45)';
+        ctx.strokeStyle = '#2563eb';
+        const barPxW = (W - 2 * pad) / bins;
+        for (let i = 0; i < bins; i++) {
+            const barH = (densities[i] / maxY) * (H - 2 * pad);
+            ctx.fillRect(pad + i * barPxW, H - pad - barH, barPxW - 1, barH);
+            ctx.strokeRect(pad + i * barPxW, H - pad - barH, barPxW - 1, barH);
+        }
+
+        // Theoretical Exp(lambda) PDF curve
+        ctx.beginPath();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.2;
+        for (let px = 0; px <= W - 2 * pad; px++) {
+            const t = (px / (W - 2 * pad)) * maxT;
+            const py = H - pad - ((lam * Math.exp(-lam * t)) / maxY) * (H - 2 * pad);
+            if (px === 0) ctx.moveTo(pad + px, py);
+            else ctx.lineTo(pad + px, py);
+        }
+        ctx.stroke();
+
+        // Axes
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, pad / 2);
+        ctx.lineTo(pad, H - pad);
+        ctx.lineTo(W - pad / 2, H - pad);
+        ctx.stroke();
+    }
+
+    window.addEventListener('DOMContentLoaded', simulateSinglePoisson);
+    </script>
+</html>
