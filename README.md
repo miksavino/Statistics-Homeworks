@@ -11,3 +11,4 @@ Homeworks of Cybersecurity course at Sapienza University of Rome.
 * [Homework 7](https://miksavino.github.io/Statistics-Homeworks/HW07/index.html)
 * [Homework 8](https://miksavino.github.io/Statistics-Homeworks/HW08/index.html)
 * [Homework 9](https://miksavino.github.io/Statistics-Homeworks/HW09/index.html)
+* [Mini-Thesis](https://miksavino.github.io/Statistics-Homeworks/mini-thesis.pdf)
